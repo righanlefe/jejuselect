@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JEJU SELECT - 제주의 감성을 고르다</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- 네비게이션 -->
+    <nav class="navbar" id="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <a href="#home" class="logo">
+                    <h1>JEJU SELECT</h1>
+                </a>
+                <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="메뉴 열기">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <ul class="nav-menu" id="navMenu">
+                    <li><a href="#products">PRODUCTS</a></li>
+                    <li><a href="#how-it-works">GUIDE</a></li>
+                    <li><a href="#about">ABOUT</a></li>
+                    <li><a href="#partnership">PARTNERSHIP</a></li>
+                    <li><a href="#contact">CONTACT</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 메인 비주얼 -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <div class="hero-text">
+                <p class="hero-label">JEJU SELECT MAGAZINE</p>
+                <h2 class="hero-title">제주의 감성을<br>고르다</h2>
+                <div class="hero-divider"></div>
+                <p class="hero-description">
+                    버스에서 주문하고, 여행 마지막 날 받아가는<br>
+                    스마트한 제주 쇼핑 경험
+                </p>
+            </div>
+        </div>
+        <div class="scroll-indicator">
+            <span>SCROLL</span>
+            <div class="scroll-line"></div>
+        </div>
+    </section>
+
+    <!-- 브랜드 소개 -->
+    <section class="intro" id="about">
+        <div class="container-wide">
+            <div class="intro-layout">
+                <div class="intro-left">
+                    <div class="section-number">01</div>
+                    <h3 class="section-title">A NEW WAY<br>TO EXPERIENCE<br>JEJU</h3>
+                </div>
+                <div class="intro-right">
+                    <p class="intro-lead">
+                        제주 셀렉트는 여행하는 관광객을 위한<br>
+                        특별한 기념품 편집숍 잡지입니다.
+                    </p>
+                    <p class="intro-text">
+                        단체 관광버스와 시내투어버스에서 무료로 제공되는 잡지를 통해 
+                        제주의 특산품과 기념품을 편리하게 주문하고, 여행 마지막 날 
+                        버스에서 직접 받아볼 수 있습니다.
+                    </p>
+                    <div class="intro-stats">
+                        <div class="stat-item">
+                            <span class="stat-number">1000+</span>
+                            <span class="stat-label">월 배포 부수</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">50+</span>
+                            <span class="stat-label">엄선된 상품</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">24/7</span>
+                            <span class="stat-label">주문 가능</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 상품 그리드 -->
+    <section class="products" id="products">
+        <div class="container-wide">
+            <div class="section-header-minimal">
+                <div class="section-number">02</div>
+                <h3 class="section-title">CURATED<br>SELECTION</h3>
+            </div>
+
+            <!-- 카테고리 필터 -->
+            <div class="category-filter">
+                <button class="filter-btn active" data-category="all">ALL</button>
+                <button class="filter-btn" data-category="food">FOOD</button>
+                <button class="filter-btn" data-category="goods">GOODS</button>
+            </div>
+
+            <!-- 상품 그리드 -->
+            <div class="product-grid" id="productGrid">
+                <!-- JavaScript로 동적 생성 -->
+            </div>
+        </div>
+    </section>
+
+    <!-- 이용방법 -->
+    <section class="how-it-works" id="how-it-works">
+        <div class="container-wide">
+            <div class="section-header-centered">
+                <div class="section-number">03</div>
+                <h3 class="section-title">HOW IT WORKS</h3>
+                <p class="section-subtitle">쉽고 편리한 이용방법</p>
+            </div>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-number">01</div>
+                    <h4 class="step-title">DISCOVER</h4>
+                    <p class="step-text">버스에서 제공되는 제주 셀렉트 잡지를 통해 원하는 상품을 선택하세요</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">02</div>
+                    <h4 class="step-title">ORDER</h4>
+                    <p class="step-text">전화 또는 카카오톡으로 편리하게 주문하고 결제하세요</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">03</div>
+                    <h4 class="step-title">RECEIVE</h4>
+                    <p class="step-text">여행 마지막 날 버스에서 주문하신 상품을 받아가세요</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">04</div>
+                    <h4 class="step-title">ENJOY</h4>
+                    <p class="step-text">제주의 특별한 선물과 함께 여행을 마무리하세요</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 입점 안내 -->
+    <section class="partnership" id="partnership">
+        <div class="container">
+            <div class="partnership-content">
+                <div class="partnership-text">
+                    <div class="section-number">04</div>
+                    <h3 class="section-title">PARTNERSHIP</h3>
+                    <p class="partnership-lead">
+                        제주의 특산품과 기념품을 <br>
+                        전국의 관광객에게 소개하세요
+                    </p>
+                    <ul class="partnership-list">
+                        <li>월 1000부 이상 배포되는 프리미엄 잡지</li>
+                        <li>제주를 방문하는 관광객 직접 타겟팅</li>
+                        <li>버스 내 직접 배송으로 높은 구매 전환율</li>
+                        <li>합리적인 입점 조건과 판매 수수료</li>
+                    </ul>
+                    <a href="#contact" class="btn-minimal">입점 문의하기 →</a>
+                </div>
+                <div class="partnership-image">
+                    <div class="image-placeholder-minimal">
+                        <span>PARTNERSHIP</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 연락 및 문의 -->
+    <section class="contact" id="contact">
+        <div class="container">
+            <div class="section-header-centered">
+                <div class="section-number">05</div>
+                <h3 class="section-title">GET IN TOUCH</h3>
+            </div>
+            <div class="contact-grid">
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <h5 class="contact-label">PHONE</h5>
+                        <p class="contact-value">064-XXX-XXXX</p>
+                        <span class="contact-sub">평일 09:00 - 18:00</span>
+                    </div>
+                    <div class="contact-item">
+                        <h5 class="contact-label">KAKAOTALK</h5>
+                        <p class="contact-value">@제주셀렉트</p>
+                        <span class="contact-sub">24시간 실시간 상담</span>
+                    </div>
+                    <div class="contact-item">
+                        <h5 class="contact-label">EMAIL</h5>
+                        <p class="contact-value">info@jejuselect.com</p>
+                        <span class="contact-sub">24시간 이내 답변</span>
+                    </div>
+                    <div class="contact-item">
+                        <h5 class="contact-label">ADDRESS</h5>
+                        <p class="contact-value">제주특별자치도 제주시</p>
+                        <span class="contact-sub">방문 시 사전 예약 필수</span>
+                    </div>
+                </div>
+                <div class="contact-form">
+                    <form id="contactForm">
+                        <div class="form-row">
+                            <input type="text" placeholder="이름" required>
+                            <input type="email" placeholder="이메일" required>
+                        </div>
+                        <div class="form-row">
+                            <input type="tel" placeholder="연락처" required>
+                            <select required>
+                                <option value="">문의 유형</option>
+                                <option value="order">주문 문의</option>
+                                <option value="product">상품 문의</option>
+                                <option value="partnership">입점 문의</option>
+                                <option value="etc">기타 문의</option>
+                            </select>
+                        </div>
+                        <textarea placeholder="문의 내용을 입력해주세요" rows="6" required></textarea>
+                        <button type="submit" class="btn-submit">문의 보내기</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-left">
+                    <h4 class="footer-logo">JEJU SELECT</h4>
+                    <p class="footer-tagline">제주의 감성을 고르다</p>
+                </div>
+                <div class="footer-links">
+                    <div class="footer-col">
+                        <h5>MENU</h5>
+                        <ul>
+                            <li><a href="#products">Products</a></li>
+                            <li><a href="#how-it-works">Guide</a></li>
+                            <li><a href="#about">About</a></li>
+                            <li><a href="#partnership">Partnership</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-col">
+                        <h5>SUPPORT</h5>
+                        <ul>
+                            <li><a href="#contact">Contact</a></li>
+                            <li><a href="#">FAQ</a></li>
+                            <li><a href="#">Terms</a></li>
+                            <li><a href="#">Privacy</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-col">
+                        <h5>SOCIAL</h5>
+                        <ul>
+                            <li><a href="#">Instagram</a></li>
+                            <li><a href="#">Facebook</a></li>
+                            <li><a href="#">KakaoTalk</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 JEJU SELECT. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 플로팅 주문 버튼 -->
+    <div class="floating-order-btn">
+        <a href="#contact">ORDER</a>
+    </div>
+
+    <!-- 스크립트 -->
+    <script src="products-data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
