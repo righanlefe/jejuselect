@@ -47,6 +47,15 @@ jeju-select/
 - URL 공유 가능 (쿼리 파라미터 활용)
 - 모바일 최적화
 
+## 🛠 관리자 페이지 (admin.html)
+
+`https://righanlefe.github.io/jejuselect/admin.html` 에서 상품과 사이트 설정을 수정합니다. (사이트에는 링크하지 않음)
+
+1. 상단 **GitHub 연결** → Fine-grained 토큰 입력 (jejuselect 저장소만, Contents: Read and write)
+2. 상품 추가·수정·숨김·순서 변경, 사진 끌어다 놓기, 셀리의 추천 작성
+3. **사이트 설정**: 카카오톡 채널 링크, 상담 시간, 주소, 히어로 배경
+4. **저장하기** → GitHub에 바로 커밋되고 1~2분 뒤 사이트에 반영
+
 ## 📝 상품 관리 방법
 
 ### 상품 추가하기
@@ -75,16 +84,17 @@ jeju-select/
         storage: "냉장보관",
         expiry: "제조일로부터 7일"  // 또는 material: "면 100%"
     },
-    reviews: [
-        { author: "홍길동", rating: 5, text: "정말 좋아요!" },
-        { author: "김철수", rating: 4, text: "만족스럽습니다" }
-    ]
+    selly: {  // 가상 판매 매니저 '셀리'의 추천
+        headline: "한 줄 추천",
+        comment: "먹어보거나 써본 느낌과 특장점",
+        tip: "맛있게 먹는 법·보관 팁"
+    }
 }
 ```
 
 ### 상품 사진 넣기
 
-1. 저장소에 `images/` 폴더를 만들고 사진을 올립니다 (권장: 세로 4:5 비율, 가로 1200px 이상, JPG/WebP).
+1. 저장소에 `images/` 폴더를 만들고 사진을 올립니다 (권장: 정사각형 1:1 비율, 1200px 이상, JPG/WebP).
 2. `products-data.js`에서 해당 상품의 `image` 값을 경로로 바꿉니다.
 
 ```javascript

@@ -4,6 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JEJU SELECT - 제주의 감성을 고르다</title>
+    <meta name="description" content="제주 셀렉트 - 관광버스에서 주문하고 여행 마지막 날 버스에서 받아가는 제주 특산품·기념품 편집숍.">
+    <meta name="theme-color" content="#000000">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="JEJU SELECT">
+    <meta property="og:title" content="JEJU SELECT - 제주의 감성을 고르다">
+    <meta property="og:description" content="버스에서 주문하고, 여행 마지막 날 받아가는 스마트한 제주 쇼핑">
+    <meta property="og:locale" content="ko_KR">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23000'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='30' fill='%23fff' text-anchor='middle'%3EJS%3C/text%3E%3C/svg%3E">
     <link rel="stylesheet" href="styles.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,7 +42,8 @@
     </nav>
 
     <!-- 메인 비주얼 -->
-    <section class="hero" id="home">
+    <section class="hero hero--dark" id="home">
+        <div class="hero-bg" aria-hidden="true"></div>
         <div class="hero-content">
             <div class="hero-text">
                 <p class="hero-label">JEJU SELECT MAGAZINE</p>
@@ -76,7 +85,7 @@
                             <span class="stat-label">월 배포 부수</span>
                         </div>
                         <div class="stat-item">
-                            <span class="stat-number">50+</span>
+                            <span class="stat-number" id="statProductCount">15</span>
                             <span class="stat-label">엄선된 상품</span>
                         </div>
                         <div class="stat-item">
@@ -128,7 +137,7 @@
                 <div class="step-card">
                     <div class="step-number">02</div>
                     <h4 class="step-title">ORDER</h4>
-                    <p class="step-text">전화 또는 카카오톡으로 편리하게 주문하고 결제하세요</p>
+                    <p class="step-text">카카오톡으로 편리하게 주문하고 결제하세요</p>
                 </div>
                 <div class="step-card">
                     <div class="step-number">03</div>
@@ -161,12 +170,10 @@
                         <li>버스 내 직접 배송으로 높은 구매 전환율</li>
                         <li>합리적인 입점 조건과 판매 수수료</li>
                     </ul>
-                    <a href="#contact" class="btn-minimal">입점 문의하기 →</a>
+                    <a href="#contact" class="btn-minimal" data-kakao>카카오톡으로 입점 문의하기 →</a>
                 </div>
                 <div class="partnership-image">
-                    <div class="image-placeholder-minimal">
-                        <span>PARTNERSHIP</span>
-                    </div>
+                    <img src="images/partnership.jpg" alt="현무암 위에 펼쳐진 제주셀렉트 매거진과 상품 소개 지면" loading="lazy">
                 </div>
             </div>
         </div>
@@ -179,49 +186,19 @@
                 <div class="section-number">05</div>
                 <h3 class="section-title">GET IN TOUCH</h3>
             </div>
-            <div class="contact-grid">
-                <div class="contact-info">
-                    <div class="contact-item">
-                        <h5 class="contact-label">PHONE</h5>
-                        <p class="contact-value">064-XXX-XXXX</p>
-                        <span class="contact-sub">평일 09:00 - 18:00</span>
-                    </div>
-                    <div class="contact-item">
-                        <h5 class="contact-label">KAKAOTALK</h5>
-                        <p class="contact-value">@제주셀렉트</p>
-                        <span class="contact-sub">24시간 실시간 상담</span>
-                    </div>
-                    <div class="contact-item">
-                        <h5 class="contact-label">EMAIL</h5>
-                        <p class="contact-value">info@jejuselect.com</p>
-                        <span class="contact-sub">24시간 이내 답변</span>
-                    </div>
-                    <div class="contact-item">
-                        <h5 class="contact-label">ADDRESS</h5>
-                        <p class="contact-value">제주특별자치도 제주시</p>
-                        <span class="contact-sub">방문 시 사전 예약 필수</span>
-                    </div>
+            <div class="kakao-cta">
+                <div class="kakao-cta-text">
+                    <p class="kakao-cta-lead">주문 · 상품 · 입점 문의는<br>모두 카카오톡으로 받고 있어요</p>
+                    <p class="kakao-cta-sub">채널 <strong data-site="kakaoId">@제주셀렉트</strong> · <span data-site="hours">24시간 실시간 상담</span></p>
                 </div>
-                <div class="contact-form">
-                    <form id="contactForm">
-                        <div class="form-row">
-                            <input type="text" placeholder="이름" required>
-                            <input type="email" placeholder="이메일" required>
-                        </div>
-                        <div class="form-row">
-                            <input type="tel" placeholder="연락처" required>
-                            <select required>
-                                <option value="">문의 유형</option>
-                                <option value="order">주문 문의</option>
-                                <option value="product">상품 문의</option>
-                                <option value="partnership">입점 문의</option>
-                                <option value="etc">기타 문의</option>
-                            </select>
-                        </div>
-                        <textarea placeholder="문의 내용을 입력해주세요" rows="6" required></textarea>
-                        <button type="submit" class="btn-submit">문의 보내기</button>
-                    </form>
-                </div>
+                <a href="#contact" class="btn-kakao btn-kakao--large" data-kakao>
+                    <svg class="kakao-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.48 3 2 6.58 2 11c0 2.83 1.86 5.32 4.66 6.74l-.95 3.48c-.08.3.26.54.52.37l4.12-2.73c.54.06 1.09.1 1.65.1 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/></svg>
+                    카카오톡으로 문의하기
+                </a>
+                <p class="kakao-cta-address">
+                    <span class="contact-label">ADDRESS</span>
+                    <span data-site="address">제주특별자치도 제주시</span>
+                </p>
             </div>
         </div>
     </section>
@@ -258,21 +235,24 @@
                         <ul>
                             <li><a href="#">Instagram</a></li>
                             <li><a href="#">Facebook</a></li>
-                            <li><a href="#">KakaoTalk</a></li>
+                            <li><a href="#contact" data-kakao>KakaoTalk</a></li>
                         </ul>
                     </div>
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2025 JEJU SELECT. All rights reserved.</p>
+                <p>&copy; <span id="copyrightYear">2026</span> JEJU SELECT. All rights reserved.</p>
             </div>
         </div>
     </footer>
 
     <!-- 플로팅 주문 버튼 -->
     <div class="floating-order-btn">
-        <a href="#contact">ORDER</a>
+        <a href="#contact" data-kakao aria-label="카카오톡으로 주문하기">카톡 주문</a>
     </div>
+
+    <!-- 안내 토스트 -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <!-- 스크립트 -->
     <script src="products-data.js"></script>
