@@ -25,6 +25,7 @@
     
     --font-display: 'Cormorant Garamond', serif;
     --font-body: 'Noto Sans KR', sans-serif;
+    --font-display-kr: 'Noto Serif KR', 'Cormorant Garamond', serif;
     
     --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     --transition-fast: all 0.2s ease;
@@ -411,8 +412,9 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .product-name {
+    font-family: var(--font-body);
     font-size: 16px;
-    font-weight: 400;
+    font-weight: 500;
     margin-bottom: 10px;
     color: var(--color-black);
 }
@@ -764,122 +766,249 @@ h1, h2, h3, h4, h5, h6 {
 .modal {
     display: none;
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.9);
+    inset: 0;
+    background-color: rgba(10, 10, 10, 0.82);
     z-index: 2000;
     overflow-y: auto;
-    padding: 80px 20px 40px;
+    overscroll-behavior: contain;
+    padding: 60px 24px;
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
 }
 
 .modal.active {
     display: block;
+    animation: modalFade 0.25s ease;
+}
+
+@keyframes modalFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 .modal-content {
-    max-width: 1000px;
+    max-width: 1080px;
     margin: 0 auto;
     background-color: var(--color-white);
+    color: var(--color-black);
     position: relative;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
 }
 
 .modal-close {
-    position: fixed;
-    top: 30px;
-    right: 40px;
-    font-size: 40px;
-    color: var(--color-white);
-    background: none;
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 3;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
     border: none;
+    background-color: rgba(255, 255, 255, 0.92);
+    color: var(--color-black);
+    font-size: 28px;
+    line-height: 1;
     cursor: pointer;
-    z-index: 2001;
-    width: 50px;
-    height: 50px;
     display: flex;
     align-items: center;
     justify-content: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
     transition: var(--transition-fast);
 }
 
 .modal-close:hover {
     transform: rotate(90deg);
+    background-color: var(--color-black);
+    color: var(--color-white);
 }
 
+.modal-close:focus-visible,
+.modal-btn:focus-visible,
+.modal-thumb:focus-visible {
+    outline: 2px solid var(--color-black);
+    outline-offset: 3px;
+}
+
+/* minmax(0, 1fr): 내용이 길어도 칸이 밀려나지 않도록 고정 (글씨가 박스 밖으로 나가던 버그 수정) */
 .modal-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+}
+
+.modal-media {
+    position: sticky;
+    top: 0;
+    background-color: var(--color-gray-100);
 }
 
 .modal-image {
-    aspect-ratio: 1;
-    background-color: var(--color-gray-50);
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background-color: var(--color-gray-100);
+}
+
+.modal-main-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.modal-thumbs {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 16px;
-    color: var(--color-gray-300);
-    letter-spacing: 0.1em;
+    gap: 8px;
+    padding: 12px;
+    overflow-x: auto;
+}
+
+.modal-thumb {
+    flex: 0 0 64px;
+    height: 64px;
+    padding: 0;
+    border: 2px solid transparent;
+    background: none;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: var(--transition-fast);
+}
+
+.modal-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.modal-thumb.active,
+.modal-thumb:hover {
+    border-color: var(--color-black);
+    opacity: 1;
 }
 
 .modal-info {
-    padding: 60px;
+    padding: 56px 52px;
+    min-width: 0;
 }
 
 .modal-badge {
     display: inline-block;
     background-color: var(--color-black);
     color: var(--color-white);
-    font-size: 10px;
+    font-size: 11px;
+    font-weight: 500;
     letter-spacing: 0.1em;
     padding: 6px 12px;
-    margin-bottom: 30px;
+    margin-bottom: 20px;
 }
 
 .modal-title {
-    font-size: 32px;
-    font-weight: 400;
-    margin-bottom: 20px;
+    font-family: var(--font-display-kr);
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: var(--color-black);
+    margin-bottom: 18px;
+    word-break: keep-all;
 }
 
 .modal-price-wrapper {
     display: flex;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 40px;
-    padding-bottom: 40px;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 12px;
+    margin-bottom: 28px;
+    padding-bottom: 28px;
     border-bottom: 1px solid var(--color-gray-200);
 }
 
+.modal-discount {
+    font-size: 24px;
+    font-weight: 700;
+    color: #D9480F;
+}
+
 .modal-price {
-    font-family: var(--font-display);
-    font-size: 28px;
+    font-size: 26px;
+    font-weight: 700;
     color: var(--color-black);
+    white-space: nowrap;
+}
+
+.modal-price small {
+    font-size: 18px;
+    font-weight: 500;
+    margin-left: 2px;
 }
 
 .modal-original-price {
-    font-size: 18px;
-    color: var(--color-gray-400);
+    font-size: 16px;
+    color: var(--color-gray-500);
     text-decoration: line-through;
+    white-space: nowrap;
 }
 
 .modal-description {
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.8;
+    color: var(--color-gray-800);
+    margin-bottom: 28px;
+    word-break: keep-all;
+}
+
+.modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.modal-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    padding: 0 16px;
+    border: 1px solid var(--color-black);
+    color: var(--color-black);
+    background-color: var(--color-white);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: var(--transition-fast);
+}
+
+.modal-btn:hover {
+    background-color: var(--color-gray-100);
+}
+
+.modal-btn--primary {
+    background-color: var(--color-black);
+    color: var(--color-white);
+}
+
+.modal-btn--primary:hover {
+    background-color: var(--color-gray-700);
+}
+
+.modal-actions-note {
+    margin: 12px 0 40px;
+    font-size: 13px;
     color: var(--color-gray-600);
-    margin-bottom: 40px;
 }
 
 .modal-section {
-    margin-bottom: 40px;
+    margin-bottom: 36px;
 }
 
 .modal-section-title {
-    font-size: 11px;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 700;
     letter-spacing: 0.15em;
-    color: var(--color-gray-500);
-    margin-bottom: 20px;
+    color: var(--color-gray-700);
+    margin-bottom: 14px;
 }
 
 .feature-list {
@@ -887,55 +1016,70 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .feature-list li {
-    font-size: 14px;
-    line-height: 2;
-    color: var(--color-gray-600);
-    padding-left: 25px;
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--color-gray-800);
+    padding-left: 18px;
     position: relative;
 }
 
 .feature-list li::before {
-    content: '•';
+    content: '';
     position: absolute;
-    left: 0;
-    color: var(--color-gray-400);
+    left: 2px;
+    top: 0.85em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: var(--color-gray-700);
 }
 
 .detail-grid {
     display: grid;
-    grid-template-columns: 100px 1fr;
-    gap: 15px;
-    font-size: 14px;
+    grid-template-columns: 88px minmax(0, 1fr);
+    border-top: 1px solid var(--color-gray-200);
+    font-size: 15px;
+}
+
+.detail-label,
+.detail-value {
+    margin: 0;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--color-gray-200);
 }
 
 .detail-label {
-    color: var(--color-gray-500);
+    color: var(--color-gray-600);
 }
 
 .detail-value {
-    color: var(--color-gray-700);
+    color: var(--color-black);
+    word-break: keep-all;
 }
 
 .modal-reviews {
-    margin-top: 40px;
-    padding-top: 40px;
+    margin-top: 8px;
+    padding-top: 32px;
     border-top: 1px solid var(--color-gray-200);
 }
 
 .review-item {
-    margin-bottom: 25px;
+    padding: 16px 18px;
+    background-color: var(--color-gray-50);
+    margin-bottom: 10px;
 }
 
 .review-header {
     display: flex;
     align-items: center;
-    gap: 15px;
-    margin-bottom: 10px;
+    gap: 12px;
+    margin-bottom: 6px;
 }
 
 .review-rating {
-    color: var(--color-black);
+    color: #E8A317;
     font-size: 14px;
+    letter-spacing: 1px;
 }
 
 .review-author {
@@ -945,9 +1089,63 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .review-text {
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.6;
+    color: var(--color-gray-800);
+}
+
+/* ========================================
+   IMAGE FALLBACK (사진 준비 중)
+======================================== */
+.product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.image-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px;
+    text-align: center;
+    background:
+        radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.7), transparent 60%),
+        linear-gradient(160deg, #ECE7DF 0%, #DCD4C8 100%);
+    color: var(--color-gray-800);
+}
+
+.image-fallback-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.25em;
     color: var(--color-gray-600);
+}
+
+.image-fallback-name {
+    font-family: var(--font-display-kr);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--color-gray-800);
+    word-break: keep-all;
+}
+
+.image-fallback-note {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--color-gray-600);
+    padding-top: 10px;
+    border-top: 1px solid rgba(0, 0, 0, 0.25);
+}
+
+.image-fallback--modal .image-fallback-name {
+    font-size: 28px;
 }
 
 /* ========================================
@@ -966,7 +1164,16 @@ h1, h2, h3, h4, h5, h6 {
     }
     
     .modal-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+    }
+    
+    .modal-media {
+        position: static;
+    }
+    
+    .modal-image {
+        aspect-ratio: 1 / 1;
+        max-height: 70vh;
     }
     
     .modal-info {
@@ -1024,8 +1231,30 @@ h1, h2, h3, h4, h5, h6 {
     }
     
     .product-grid {
-        grid-template-columns: 1fr;
-        gap: 40px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 32px 14px;
+    }
+    
+    .product-badge {
+        top: 10px;
+        left: 10px;
+    }
+    
+    .product-name {
+        font-size: 14px;
+        word-break: keep-all;
+    }
+    
+    .image-fallback-name {
+        font-size: 15px;
+    }
+    
+    .image-fallback--modal .image-fallback-name {
+        font-size: 24px;
+    }
+    
+    .image-fallback--card .image-fallback-note {
+        display: none;
     }
     
     .steps-grid {
@@ -1056,13 +1285,35 @@ h1, h2, h3, h4, h5, h6 {
         right: 20px;
     }
     
+    .modal {
+        padding: 0;
+    }
+    
+    .modal-content {
+        min-height: 100%;
+        box-shadow: none;
+    }
+    
     .modal-close {
-        top: 20px;
-        right: 20px;
+        position: fixed;
+        top: 12px;
+        right: 12px;
     }
     
     .modal-info {
-        padding: 30px;
+        padding: 28px 22px 40px;
+    }
+    
+    .modal-title {
+        font-size: 24px;
+    }
+    
+    .modal-price {
+        font-size: 24px;
+    }
+    
+    .modal-actions {
+        grid-template-columns: 1fr;
     }
 }
 

@@ -82,6 +82,30 @@ jeju-select/
 }
 ```
 
+### 상품 사진 넣기
+
+1. 저장소에 `images/` 폴더를 만들고 사진을 올립니다 (권장: 세로 4:5 비율, 가로 1200px 이상, JPG/WebP).
+2. `products-data.js`에서 해당 상품의 `image` 값을 경로로 바꿉니다.
+
+```javascript
+image: "images/hallabong-1.jpg",
+// 여러 장일 때 (팝업에서 썸네일로 넘겨보기)
+images: ["images/hallabong-1.jpg", "images/hallabong-2.jpg"],
+```
+
+`image: "placeholder"`로 두면 '이미지 준비 중' 대체 화면이 표시됩니다.
+
+### 팝업 주문 버튼 연결
+
+`script.js` 맨 위 `SHOP_CONTACT`에 실제 전화번호와 카카오톡 채널 채팅 URL을 넣으세요. 비어 있으면 버튼이 하단 문의 섹션으로 이동합니다.
+
+```javascript
+const SHOP_CONTACT = {
+    phone: '064-123-4567',
+    kakaoUrl: 'https://pf.kakao.com/_xxxxxx/chat'
+};
+```
+
 ### 상품 수정하기
 
 `products-data.js`에서 해당 상품의 ID를 찾아 원하는 필드를 수정하세요.
