@@ -133,6 +133,10 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .gate-box h1{margin:0;font-size:20px;letter-spacing:.04em}
 .gate-box p{margin:0;font-size:14px;color:var(--sub)}
 .gate-box input[type=password]{width:100%}
+.gate-box[hidden]{display:none}
+.gate{overflow-y:auto}
+.setup-steps{margin:0;padding-left:20px;font-size:14px;color:var(--sub);line-height:1.8}
+.setup-steps a{color:var(--ink)}
 .gate-link{background:none;border:0;padding:0;font-size:13px;color:var(--sub);text-decoration:underline;cursor:pointer;justify-self:start}
 body.locked{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -151,7 +155,30 @@ body.locked{overflow:hidden}
     <label class="check"><input type="checkbox" id="gateRemember"> 이 기기에서 로그인 유지 (개인 기기에서만)</label>
     <p class="msg" id="gateMsg"></p>
     <button class="btn dark" type="submit" id="gateBtn">로그인</button>
-    <button class="gate-link" type="button" id="gateToken">비밀번호 대신 GitHub 토큰으로 연결 (최초 설정·토큰 교체)</button>
+    <button class="gate-link" type="button" id="gateToken">비밀번호 대신 GitHub 토큰으로 연결 (토큰 교체)</button>
+  </form>
+
+  <!-- 최초 설정: 토큰 + 비밀번호를 한 번에 -->
+  <form class="gate-box" id="setupForm" hidden>
+    <h1>관리자 비밀번호 만들기</h1>
+    <p>처음 한 번만 하면 됩니다. 이후에는 어느 기기에서든 <b>비밀번호만</b> 입력하면 됩니다.</p>
+    <ol class="setup-steps">
+      <li><a id="tokenLink" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener"><b>GitHub 토큰 만들기</b></a>를 열어 GitHub에 로그인합니다.</li>
+      <li>Repository access → <b>Only select repositories</b> → <b>jejuselect</b></li>
+      <li>Permissions → <b>Contents</b> → <b>Read and write</b></li>
+      <li>맨 아래 <b>Generate token</b> → 나온 토큰(github_pat_…)을 복사해 아래에 붙여넣기</li>
+    </ol>
+    <label class="f">GitHub 토큰
+      <input type="password" id="setupToken" autocomplete="off" placeholder="github_pat_…" required>
+    </label>
+    <label class="f">새 관리자 비밀번호 (10자 이상)
+      <input type="password" id="setupPw" autocomplete="new-password" minlength="10" required>
+    </label>
+    <label class="f">비밀번호 확인
+      <input type="password" id="setupPw2" autocomplete="new-password" minlength="10" required>
+    </label>
+    <p class="msg" id="setupMsg"></p>
+    <button class="btn dark" type="submit" id="setupBtn">설정하고 시작하기</button>
   </form>
 </div>
 
@@ -999,6 +1026,7 @@ $('#connForm').addEventListener('submit', async e => {
   try {
     await loadFromGitHub();
     saveConn(state.conn, $('#cRemember').checked);
+    $('#connMsg').textContent = '';
     $('#dlgConn').close();
     lockScreen(false);
     toast('GitHub에서 최신 상품 정보를 불러왔습니다.');
@@ -1071,12 +1099,9 @@ async function prepareGate() {
   lockScreen(true);
   try {
     const file = await fetchKeyFile();
-    if (!file) {
-      $('#gatePw').disabled = true; $('#gateBtn').disabled = true;
-      $('#gateDesc').textContent = '아직 관리자 비밀번호가 설정되지 않았습니다. 처음 한 번은 아래 "GitHub 토큰으로 연결"로 들어온 뒤, 상단의 "비밀번호 설정"을 눌러주세요.';
-    } else {
-      $('#gatePw').disabled = false; $('#gateBtn').disabled = false;
-    }
+    $('#gateForm').hidden = !file;
+    $('#setupForm').hidden = !!file;
+    if (file) setTimeout(() => $('#gatePw').focus(), 0);
   } catch (err) {
     gateMsg('설정 파일을 불러오지 못했습니다. 인터넷 연결을 확인해주세요.', true);
   }
@@ -1115,6 +1140,45 @@ $('#gateForm').addEventListener('submit', async e => {
 });
 $('#gateToken').addEventListener('click', openConn);
 
+// 암호화한 토큰을 저장소의 admin-key.json에 저장
+async function saveKeyFile(password) {
+  const file = await encryptConn(state.conn, password);
+  let sha;
+  try { sha = (await gh(KEY_PATH)).sha; } catch (err) { if (err.status !== 404) throw err; }
+  await gh(KEY_PATH, {
+    method: 'PUT',
+    body: JSON.stringify({ message: '관리자 비밀번호 설정', content: b64encode(JSON.stringify(file, null, 2) + '\n'), branch: state.conn.branch, ...(sha ? { sha } : {}) })
+  });
+}
+
+$('#setupForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const token = $('#setupToken').value.trim();
+  const pw = $('#setupPw').value, pw2 = $('#setupPw2').value;
+  const msg = (text, err) => { $('#setupMsg').textContent = text; $('#setupMsg').className = 'msg' + (err ? ' err' : ''); };
+  if (!/^(github_pat_|ghp_)/.test(token)) return msg('토큰은 github_pat_ 로 시작합니다. 토큰 전체를 복사해 붙여넣어 주세요.', true);
+  if (pw.length < 10) return msg('비밀번호는 10자 이상으로 정해주세요.', true);
+  if (pw !== pw2) return msg('두 비밀번호가 서로 다릅니다.', true);
+  $('#setupBtn').disabled = true;
+  try {
+    state.conn = { ...DEFAULT_CONN, token };
+    msg('GitHub 연결 확인 중…');
+    await loadFromGitHub();
+    msg('비밀번호 저장 중…');
+    await saveKeyFile(pw);
+    saveConn(state.conn, false);
+    msg('');
+    lockScreen(false);
+    toast('설정 완료! 1~2분 뒤부터 다른 기기에서도 비밀번호로 로그인할 수 있어요.');
+  } catch (err) {
+    state.conn = { ...DEFAULT_CONN };
+    setConnected(false);
+    msg(err.noCrypto ? err.message : ghErrorText(err), true);
+  } finally {
+    $('#setupBtn').disabled = false;
+  }
+});
+
 $('#btnLogout').addEventListener('click', () => {
   if (isDirty() && !confirm('저장하지 않은 변경이 있습니다. 로그아웃하면 사라집니다. 계속할까요?')) return;
   state.conn = { ...DEFAULT_CONN };
@@ -1141,13 +1205,7 @@ $('#pwForm').addEventListener('submit', async e => {
   if (!state.conn.token) { msg.className = 'msg err'; msg.textContent = '먼저 GitHub에 연결해주세요.'; return; }
   msg.className = 'msg'; msg.textContent = '암호화해서 저장 중…';
   try {
-    const file = await encryptConn(state.conn, pw);
-    let sha;
-    try { sha = (await gh(KEY_PATH)).sha; } catch (err) { if (err.status !== 404) throw err; }
-    await gh(KEY_PATH, {
-      method: 'PUT',
-      body: JSON.stringify({ message: '관리자 비밀번호 설정', content: b64encode(JSON.stringify(file, null, 2) + '\n'), branch: state.conn.branch, ...(sha ? { sha } : {}) })
-    });
+    await saveKeyFile(pw);
     $('#dlgPw').close();
     toast('비밀번호를 저장했습니다. 1~2분 뒤부터 다른 기기에서도 쓸 수 있어요.');
   } catch (err) {
