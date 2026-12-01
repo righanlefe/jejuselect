@@ -250,7 +250,7 @@ body.locked{overflow:hidden}
 <dialog id="dlgPw">
   <form class="dlg" method="dialog" id="pwForm">
     <h2>관리자 비밀번호 설정</h2>
-    <p style="margin:0;font-size:14px;color:var(--sub)">지금 연결된 GitHub 토큰을 이 비밀번호로 암호화해 저장소(<b>admin-key.json</b>)에 저장합니다. 1~2분 뒤부터 어느 기기에서든 비밀번호만으로 관리자 페이지를 쓸 수 있습니다.</p>
+    <p style="margin:0;font-size:14px;color:var(--sub)">지금 연결된 GitHub 토큰을 이 비밀번호로 암호화해 저장소(<b>admin-key.json</b>)에 저장합니다. 어느 기기에서든 비밀번호만으로 관리자 페이지를 쓸 수 있습니다.</p>
     <label class="f">새 비밀번호 (10자 이상)
       <input type="password" id="pwNew" autocomplete="new-password" minlength="10" required>
     </label>
@@ -1078,8 +1078,16 @@ async function decryptConn(file, password) {
   const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(file.iv) }, key, b64ToBytes(file.data));
   return JSON.parse(new TextDecoder().decode(plain));
 }
-// 사이트에 배포된 admin-key.json 읽기 (없으면 null)
+// admin-key.json 읽기 (없으면 null)
+// 1) GitHub 저장소에서 바로 읽기 — 저장 직후에도 즉시 반영됨 (토큰 불필요, 공개 저장소)
+// 2) 실패하면 사이트에 배포된 파일 읽기 (배포까지 1~2분 걸림)
 async function fetchKeyFile() {
+  const { owner, repo, branch } = DEFAULT_CONN;
+  try {
+    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${KEY_PATH}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`,
+      { cache: 'no-store', headers: { 'Accept': 'application/vnd.github.raw+json' } });
+    if (res.ok) return await res.json();
+  } catch (e) { /* 아래 사이트 파일로 대체 */ }
   const res = await fetch(`${KEY_PATH}?t=${Date.now()}`, { cache: 'no-store' });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -1169,7 +1177,7 @@ $('#setupForm').addEventListener('submit', async e => {
     saveConn(state.conn, false);
     msg('');
     lockScreen(false);
-    toast('설정 완료! 1~2분 뒤부터 다른 기기에서도 비밀번호로 로그인할 수 있어요.');
+    toast('설정 완료! 이제 어느 기기에서든 비밀번호만으로 로그인할 수 있어요.');
   } catch (err) {
     state.conn = { ...DEFAULT_CONN };
     setConnected(false);
@@ -1207,7 +1215,7 @@ $('#pwForm').addEventListener('submit', async e => {
   try {
     await saveKeyFile(pw);
     $('#dlgPw').close();
-    toast('비밀번호를 저장했습니다. 1~2분 뒤부터 다른 기기에서도 쓸 수 있어요.');
+    toast('비밀번호를 저장했습니다. 이제 다른 기기에서도 새 비밀번호로 로그인하세요.');
   } catch (err) {
     msg.className = 'msg err'; msg.textContent = err.noCrypto ? err.message : ghErrorText(err);
   }
