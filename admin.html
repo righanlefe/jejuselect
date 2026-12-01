@@ -127,16 +127,41 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   .grid2,.grid3{grid-template-columns:minmax(0,1fr)}
   .brand small{display:none}
 }
+.gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:#111}
+.gate[hidden]{display:none}
+.gate-box{width:min(400px,100%);background:#fff;border-radius:14px;padding:28px 24px;display:grid;gap:14px}
+.gate-box h1{margin:0;font-size:20px;letter-spacing:.04em}
+.gate-box p{margin:0;font-size:14px;color:var(--sub)}
+.gate-box input[type=password]{width:100%}
+.gate-link{background:none;border:0;padding:0;font-size:13px;color:var(--sub);text-decoration:underline;cursor:pointer;justify-self:start}
+body.locked{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 </head>
-<body>
+<body class="locked">
+
+<!-- 관리자 로그인 (비밀번호) -->
+<div class="gate" id="gate">
+  <form class="gate-box" id="gateForm">
+    <h1>JEJU SELECT 관리자</h1>
+    <p id="gateDesc">관리자 비밀번호를 입력해주세요.</p>
+    <label class="f">비밀번호
+      <input type="password" id="gatePw" autocomplete="current-password" required>
+    </label>
+    <label class="check"><input type="checkbox" id="gateRemember"> 이 기기에서 로그인 유지 (개인 기기에서만)</label>
+    <p class="msg" id="gateMsg"></p>
+    <button class="btn dark" type="submit" id="gateBtn">로그인</button>
+    <button class="gate-link" type="button" id="gateToken">비밀번호 대신 GitHub 토큰으로 연결 (최초 설정·토큰 교체)</button>
+  </form>
+</div>
 
 <header class="topbar">
   <div class="brand">JEJU SELECT <small>상품 관리자</small></div>
   <span class="conn"><span class="dot" id="connDot"></span><span id="connText">GitHub 미연결</span></span>
   <a class="btn" href="index.html" target="_blank" rel="noopener">사이트 보기</a>
   <button class="btn" id="btnSettings" type="button">GitHub 연결</button>
+  <button class="btn" id="btnPw" type="button" hidden>비밀번호 설정</button>
+  <button class="btn" id="btnLogout" type="button">로그아웃</button>
   <button class="btn save" id="btnSave" type="button" disabled>저장하기</button>
 </header>
 
@@ -191,6 +216,29 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
       <button class="btn danger" type="button" id="btnDisconnect">연결 해제</button>
       <button class="btn" value="cancel" formnovalidate>닫기</button>
       <button class="btn dark" type="submit" id="btnConnect">연결하고 불러오기</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgPw">
+  <form class="dlg" method="dialog" id="pwForm">
+    <h2>관리자 비밀번호 설정</h2>
+    <p style="margin:0;font-size:14px;color:var(--sub)">지금 연결된 GitHub 토큰을 이 비밀번호로 암호화해 저장소(<b>admin-key.json</b>)에 저장합니다. 1~2분 뒤부터 어느 기기에서든 비밀번호만으로 관리자 페이지를 쓸 수 있습니다.</p>
+    <label class="f">새 비밀번호 (10자 이상)
+      <input type="password" id="pwNew" autocomplete="new-password" minlength="10" required>
+    </label>
+    <label class="f">새 비밀번호 확인
+      <input type="password" id="pwNew2" autocomplete="new-password" minlength="10" required>
+    </label>
+    <ol>
+      <li>암호화된 파일은 공개 저장소에 올라가므로, <b>추측하기 어려운 긴 비밀번호</b>(예: 단어 3~4개 조합)를 쓰세요.</li>
+      <li>비밀번호를 바꾸면 이전 비밀번호는 바로 쓸 수 없게 됩니다.</li>
+      <li>GitHub 토큰이 만료되면 새 토큰으로 연결한 뒤 여기서 비밀번호를 다시 설정하세요.</li>
+    </ol>
+    <p class="msg" id="pwMsg"></p>
+    <div class="dlg-acts">
+      <button class="btn" value="cancel" formnovalidate>닫기</button>
+      <button class="btn dark" type="submit">비밀번호 저장</button>
     </div>
   </form>
 </dialog>
@@ -362,6 +410,7 @@ function loadLocal() {
 
 function setConnected(on) {
   $('#connDot').classList.toggle('on', on);
+  $('#btnPw').hidden = !on;
   $('#connText').textContent = on ? `${state.conn.owner}/${state.conn.repo}` : 'GitHub 미연결';
   showNotice(on ? '' : 'GitHub에 연결되지 않아 사이트 파일 기준으로 보여드리고 있어요. 수정 내용을 저장하려면 상단의 "GitHub 연결"을 눌러주세요.');
   updateSaveButton();
@@ -951,6 +1000,7 @@ $('#connForm').addEventListener('submit', async e => {
     await loadFromGitHub();
     saveConn(state.conn, $('#cRemember').checked);
     $('#dlgConn').close();
+    lockScreen(false);
     toast('GitHub에서 최신 상품 정보를 불러왔습니다.');
   } catch (err) {
     setConnected(false);
@@ -968,16 +1018,156 @@ $('#btnDisconnect').addEventListener('click', () => {
 });
 
 // ============================================================
+// 관리자 비밀번호
+// GitHub 토큰을 비밀번호로 암호화(PBKDF2 + AES-GCM)해 저장소의 admin-key.json에 둡니다.
+// 비밀번호를 아는 사람은 어느 기기에서든 토큰을 복호화해 저장할 수 있고,
+// 비밀번호 없이는 파일을 봐도 토큰을 알 수 없습니다.
+// ============================================================
+const KEY_PATH = 'admin-key.json';
+const PBKDF2_ITER = 600000;
+
+const bytesToB64 = bytes => { let bin = ''; bytes.forEach(b => { bin += String.fromCharCode(b); }); return btoa(bin); };
+const b64ToBytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+
+async function deriveKey(password, salt, iterations) {
+  if (!window.crypto || !crypto.subtle) throw Object.assign(new Error('https 주소(https://…)로 접속해야 비밀번호 기능을 쓸 수 있습니다.'), { noCrypto: true });
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+  );
+}
+async function encryptConn(conn, password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveKey(password, salt, PBKDF2_ITER);
+  const plain = new TextEncoder().encode(JSON.stringify({ owner: conn.owner, repo: conn.repo, branch: conn.branch, token: conn.token }));
+  const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain));
+  return { v: 1, kdf: 'PBKDF2-SHA256', iter: PBKDF2_ITER, salt: bytesToB64(salt), iv: bytesToB64(iv), data: bytesToB64(data) };
+}
+async function decryptConn(file, password) {
+  const key = await deriveKey(password, b64ToBytes(file.salt), file.iter || PBKDF2_ITER);
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(file.iv) }, key, b64ToBytes(file.data));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+// 사이트에 배포된 admin-key.json 읽기 (없으면 null)
+async function fetchKeyFile() {
+  const res = await fetch(`${KEY_PATH}?t=${Date.now()}`, { cache: 'no-store' });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+function lockScreen(on) {
+  $('#gate').hidden = !on;
+  document.body.classList.toggle('locked', on);
+  if (on) { $('#gatePw').value = ''; setTimeout(() => $('#gatePw').focus(), 0); }
+}
+function gateMsg(text, isErr = false) {
+  $('#gateMsg').textContent = text;
+  $('#gateMsg').className = 'msg' + (isErr ? ' err' : '');
+}
+async function prepareGate() {
+  lockScreen(true);
+  try {
+    const file = await fetchKeyFile();
+    if (!file) {
+      $('#gatePw').disabled = true; $('#gateBtn').disabled = true;
+      $('#gateDesc').textContent = '아직 관리자 비밀번호가 설정되지 않았습니다. 처음 한 번은 아래 "GitHub 토큰으로 연결"로 들어온 뒤, 상단의 "비밀번호 설정"을 눌러주세요.';
+    } else {
+      $('#gatePw').disabled = false; $('#gateBtn').disabled = false;
+    }
+  } catch (err) {
+    gateMsg('설정 파일을 불러오지 못했습니다. 인터넷 연결을 확인해주세요.', true);
+  }
+}
+
+$('#gateForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pw = $('#gatePw').value;
+  if (!pw) return;
+  $('#gateBtn').disabled = true;
+  gateMsg('확인 중…');
+  try {
+    const file = await fetchKeyFile();
+    if (!file) throw Object.assign(new Error('no key'), { noKey: true });
+    let conn;
+    try { conn = await decryptConn(file, pw); }
+    catch (err) { throw err.noCrypto ? err : Object.assign(new Error('bad pw'), { badPw: true }); }
+    state.conn = { ...DEFAULT_CONN, ...conn };
+    gateMsg('GitHub에서 불러오는 중…');
+    await loadFromGitHub();
+    saveConn(state.conn, $('#gateRemember').checked);
+    gateMsg('');
+    lockScreen(false);
+    toast('로그인했습니다. 최신 상품 정보를 불러왔어요.');
+  } catch (err) {
+    if (err.noCrypto) gateMsg(err.message, true);
+    else if (err.badPw) gateMsg('비밀번호가 맞지 않습니다.', true);
+    else if (err.noKey) gateMsg('아직 비밀번호가 설정되지 않았습니다.', true);
+    else if (err.status === 401) gateMsg('비밀번호는 맞지만 저장된 GitHub 토큰이 만료되었습니다. "GitHub 토큰으로 연결"로 새 토큰을 넣은 뒤 비밀번호를 다시 설정해주세요.', true);
+    else gateMsg(err.status || err instanceof TypeError ? ghErrorText(err) : '로그인 중 오류가 발생했습니다.', true);
+    state.conn = { ...DEFAULT_CONN };
+    setConnected(false);
+  } finally {
+    $('#gateBtn').disabled = false;
+  }
+});
+$('#gateToken').addEventListener('click', openConn);
+
+$('#btnLogout').addEventListener('click', () => {
+  if (isDirty() && !confirm('저장하지 않은 변경이 있습니다. 로그아웃하면 사라집니다. 계속할까요?')) return;
+  state.conn = { ...DEFAULT_CONN };
+  try { safeStore('localStorage')?.removeItem('jejuselect-admin-conn'); } catch (e) {}
+  try { safeStore('sessionStorage')?.removeItem('jejuselect-admin-conn'); } catch (e) {}
+  setConnected(false);
+  loadLocal();
+  gateMsg('');
+  prepareGate();
+});
+
+$('#btnPw').addEventListener('click', () => {
+  $('#pwNew').value = ''; $('#pwNew2').value = '';
+  $('#pwMsg').textContent = ''; $('#pwMsg').className = 'msg';
+  $('#dlgPw').showModal();
+});
+$('#pwForm').addEventListener('submit', async e => {
+  if (e.submitter && e.submitter.value === 'cancel') return;
+  e.preventDefault();
+  const pw = $('#pwNew').value, pw2 = $('#pwNew2').value;
+  const msg = $('#pwMsg');
+  if (pw.length < 10) { msg.className = 'msg err'; msg.textContent = '비밀번호는 10자 이상으로 정해주세요.'; return; }
+  if (pw !== pw2) { msg.className = 'msg err'; msg.textContent = '두 비밀번호가 서로 다릅니다.'; return; }
+  if (!state.conn.token) { msg.className = 'msg err'; msg.textContent = '먼저 GitHub에 연결해주세요.'; return; }
+  msg.className = 'msg'; msg.textContent = '암호화해서 저장 중…';
+  try {
+    const file = await encryptConn(state.conn, pw);
+    let sha;
+    try { sha = (await gh(KEY_PATH)).sha; } catch (err) { if (err.status !== 404) throw err; }
+    await gh(KEY_PATH, {
+      method: 'PUT',
+      body: JSON.stringify({ message: '관리자 비밀번호 설정', content: b64encode(JSON.stringify(file, null, 2) + '\n'), branch: state.conn.branch, ...(sha ? { sha } : {}) })
+    });
+    $('#dlgPw').close();
+    toast('비밀번호를 저장했습니다. 1~2분 뒤부터 다른 기기에서도 쓸 수 있어요.');
+  } catch (err) {
+    msg.className = 'msg err'; msg.textContent = err.noCrypto ? err.message : ghErrorText(err);
+  }
+});
+
+// ============================================================
 // 시작
 // ============================================================
 (async () => {
   loadLocal();
   syncTabs();
   if (state.conn.token) {
+    lockScreen(false);
     try { await loadFromGitHub(); }
     catch (err) { setConnected(false); showNotice(ghErrorText(err)); }
   } else {
     setConnected(false);
+    prepareGate();
   }
 })();
 }
